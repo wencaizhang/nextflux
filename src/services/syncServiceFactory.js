@@ -1,3 +1,5 @@
+/** 分页下载订阅和文章，管理历史回填、增量同步与同步水位。 */
+
 import {
   getIncrementalSyncStart,
   mapRemoteFeed,
@@ -127,6 +129,7 @@ export function createSyncService({
       // Save the START of the successful run so changes during traversal are replayed.
       // The small overlap covers the API's strict, second-resolution time boundary.
       const startedAt = now();
+      const cacheEpoch = repository.cacheEpoch?.();
       const results = await Promise.allSettled([
         syncFeeds(options).then(async (feedsChanged) => {
           if (feedsChanged)
@@ -137,6 +140,11 @@ export function createSyncService({
       const failed = results.find((result) => result.status === "rejected");
       if (failed) throw failed.reason;
       options.signal?.throwIfAborted();
+      // 清理前启动的同步无法证明当前缓存已覆盖历史，留给下一轮完整回填。
+      if (repository.wasCacheCleared?.(cacheEpoch)) {
+        repository.setSyncBootstrap(null);
+        return repository.getLastSyncTime();
+      }
       repository.setLastSyncTime(startedAt);
       repository.setHistorySyncComplete();
       repository.setSyncBootstrap(null);

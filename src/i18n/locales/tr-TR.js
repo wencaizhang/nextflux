@@ -297,6 +297,19 @@ export default {
       fileTooLarge: "Yedek dosyası en fazla 1 MB olabilir.",
     },
     title: "Ayarlar",
+    cache: {
+      title: "ÖNBELLEK",
+      description:
+        "Makale içerikleri, okundu durumları ve yıldızlar çevrimdışı okuma için tarayıcının IndexedDB veritabanında önbelleğe alınır. Temizleme yalnızca bu cihazı etkiler: hesaplar, beslemeler ve ayarlar korunur, ardından makaleler Miniflux'tan yeniden eşitlenir.",
+      clear: "Makale önbelleğini temizle",
+      clearConfirm:
+        "Bu cihazdaki IndexedDB'de önbelleğe alınmış tüm makaleler silinsin ve Miniflux'tan yeniden eşitlensin mi? Hesap, beslemeler, simgeler ve ayarlar korunur.",
+      clearSuccess: "{{count}} önbelleklenmiş makale temizlendi",
+      clearFailed: "Makale önbelleği temizlenemedi. Lütfen tekrar deneyin.",
+      clearing: "Önbellek temizleniyor ve yeniden eşitleniyor…",
+      clearOffline:
+        "Çevrimdışısınız. Makale önbelleği temizlendi; makaleler sonraki eşitlemeden sonra yeniden önbelleğe alınır.",
+    },
     general: {
       title: "Genel",
       language: "DİL",

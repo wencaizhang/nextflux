@@ -1,3 +1,11 @@
+/** 管理按账号隔离的同步水位、历史回填游标和完成标记。 */
+
+/**
+ * 创建同步元数据仓库，按调用方提供的规则生成存储键。
+ *
+ * @param {(key: string) => string} [keyFor] 将元数据键映射到实际的本地存储键
+ * @return {object} 读写同步元数据及重置文章同步状态的方法
+ */
 export function createSyncMetadataRepository(keyFor = (key) => key) {
   const LAST_SYNC_KEY = "lastSyncTime";
 
@@ -39,7 +47,20 @@ export function createSyncMetadataRepository(keyFor = (key) => key) {
     localStorage.setItem(keyFor(HISTORY_SYNC_KEY), "true");
   }
 
+  /**
+   * 移除文章增量同步与历史回填的元数据，使下次同步从完整历史开始。
+   *
+   * @return {void}
+   * @throws {DOMException} 浏览器拒绝访问本地存储时抛出异常
+   */
+  function invalidateArticleSyncMetadata() {
+    localStorage.removeItem(keyFor(LAST_SYNC_KEY));
+    setSyncBootstrap(null);
+    localStorage.removeItem(keyFor(HISTORY_SYNC_KEY));
+  }
+
   return {
+    invalidateArticleSyncMetadata,
     setLastSyncTime,
     getLastSyncTime,
     getSyncBootstrap,

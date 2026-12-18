@@ -17,6 +17,7 @@ import Appearance from "@/components/Settings/Appearance.jsx";
 import Readability from "@/components/Settings/Readability.jsx";
 import AI from "@/components/Settings/AI.jsx";
 import Backup from "@/components/Settings/Backup.jsx";
+import Cache from "@/components/Settings/Cache.jsx";
 import About from "@/components/Settings/About.jsx";
 import Shortcuts from "@/components/Settings/Shortcuts.jsx";
 import { useTranslation } from "react-i18next";
@@ -31,6 +32,7 @@ import {
   Info,
   ArrowLeft,
   Archive,
+  Database,
 } from "lucide-react";
 const menuItems = [
   {
@@ -57,6 +59,11 @@ const menuItems = [
     id: "backup",
     icon: Archive,
     translationKey: "settings.backup.title",
+  },
+  {
+    id: "cache",
+    icon: Database,
+    translationKey: "settings.cache.title",
   },
   {
     id: "shortcuts",
@@ -131,6 +138,8 @@ function ContentArea({ activeTab, showTitle = false, className }) {
         return <Shortcuts />;
       case "backup":
         return <Backup />;
+      case "cache":
+        return <Cache />;
       case "about":
         return <About />;
       default:

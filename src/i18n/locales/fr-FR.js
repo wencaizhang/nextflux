@@ -300,6 +300,20 @@ export default {
       fileTooLarge: "La taille maximale du fichier est de 1 Mo.",
     },
     title: "Paramètres",
+    cache: {
+      title: "CACHE",
+      description:
+        "Le contenu des articles, leur état de lecture et les favoris sont mis en cache dans IndexedDB pour la lecture hors ligne. Effacer ne touche qu\u2019à cet appareil : les flux, le compte et les paramètres restent intacts, puis les articles sont resynchronisés depuis Miniflux.",
+      clear: "Effacer le cache des articles",
+      clearConfirm:
+        "Supprimer tous les articles en cache dans IndexedDB sur cet appareil et resynchroniser depuis Miniflux ? Le compte, les flux, les icônes et les paramètres sont conservés.",
+      clearSuccess: "{{count}} articles en cache supprimés",
+      clearFailed:
+        "Impossible d\u2019effacer le cache des articles. Veuillez réessayer.",
+      clearing: "Effacement du cache et resynchronisation…",
+      clearOffline:
+        "Vous êtes hors ligne. Le cache des articles a été vidé ; les articles seront de nouveau mis en cache après la prochaine synchronisation.",
+    },
     general: {
       title: "Général",
       language: "LANGUE",

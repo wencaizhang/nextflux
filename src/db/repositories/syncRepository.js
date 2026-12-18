@@ -1,6 +1,22 @@
+/** 在 IndexedDB 中事务化清理文章，并合并同步得到的订阅与文章。 */
+
 import Dexie from "dexie";
 import { db } from "@/db/database.js";
 import { changedRecords } from "@/domain/sync/reconcileRecords.js";
+
+/**
+ * 在同一事务中统计并清空文章表，使删除计数与事务提交结果一致。
+ *
+ * @return {Promise<number>} 事务提交后返回删除条数
+ * @throws {Error} IndexedDB 事务失败时，返回的 Promise 会拒绝
+ */
+export async function clearArticles() {
+  return db.transaction("rw", db.articles, async () => {
+    const removed = await db.articles.count();
+    await db.articles.clear();
+    return removed;
+  });
+}
 
 export async function reconcileFeeds(feeds, categories) {
   return db.transaction(

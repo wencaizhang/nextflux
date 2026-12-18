@@ -1,3 +1,5 @@
+/** 管理当前文章列表、详情状态和文章状态变更。 */
+
 import { atom } from "nanostores";
 import {
   getFeeds,
@@ -56,6 +58,20 @@ const mutateArticle = createArticleMutations({
   patch: patchArticle,
   onPending: (pending) => pendingArticleMutations.set(pending),
 });
+
+/**
+ * 清理文章表后重置内存中的列表、详情、分页及待应用的状态。
+ *
+ * @return {void} 更新文章状态并通知订阅者
+ */
+export function resetArticleState() {
+  filteredArticles.set([]);
+  activeArticle.set(null);
+  hasMore.set(false);
+  currentPage.set(1);
+  visibleRange.set({ startIndex: 0, endIndex: 0 });
+  pendingArticleMutations.set({});
+}
 
 export function updateArticleStatus(article) {
   if (!article) return;

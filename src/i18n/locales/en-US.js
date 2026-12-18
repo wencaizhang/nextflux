@@ -298,6 +298,19 @@ export default {
       fileTooLarge: "Backup files must be no larger than 1 MB.",
     },
     title: "Settings",
+    cache: {
+      title: "CACHE",
+      description:
+        "Article content, read state and stars are cached in your browser's IndexedDB for offline reading. Clearing only affects this device: feeds, account and settings stay intact, and articles are re-synced from Miniflux afterwards.",
+      clear: "Clear article cache",
+      clearConfirm:
+        "Delete every article cached in IndexedDB on this device and re-sync from Miniflux? Account, feeds, icons and settings are kept.",
+      clearSuccess: "Cleared {{count}} cached articles",
+      clearFailed: "Failed to clear the article cache. Please try again.",
+      clearing: "Clearing the cache and re-syncing…",
+      clearOffline:
+        "You are offline. The article cache has been cleared; articles are cached again after the next sync.",
+    },
     general: {
       title: "General",
       language: "LANGUAGE",

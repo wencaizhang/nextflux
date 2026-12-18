@@ -1,3 +1,5 @@
+/** 调度文章同步并管理当前账号的并发控制、状态与进度。 */
+
 import { atom } from "nanostores";
 import { getLastSyncTime, isHistorySyncComplete } from "@/db/storage.js";
 import { reportError } from "@/lib/errors.js";
@@ -18,6 +20,34 @@ let inFlight = null;
 let running = false;
 let failures = 0;
 let retryAfter = 0;
+let localSyncQueue = Promise.resolve();
+
+/**
+ * 在当前账号的同步锁中异步执行任务，串行处理文章缓存及同步元数据。
+ *
+ * @template T
+ * @param {() => Promise<T>} task 要在同步锁中执行的异步任务
+ * @param {LockOptions} [options] Web Locks 请求选项
+ * @return {Promise<T>} 任务的执行结果
+ * @throws {Error} 等待期间取消或任务失败时，返回的 Promise 会拒绝
+ */
+export function withSyncLock(task, options = {}) {
+  if (!navigator.locks) {
+    // 浏览器缺少 Web Locks 时，仍在当前标签页内串行执行清理和同步。
+    const pending = localSyncQueue.then(() => {
+      options.signal?.throwIfAborted();
+      return task();
+    });
+    localSyncQueue = pending.catch(() => {});
+    return pending;
+  }
+
+  return navigator.locks.request(
+    `nextflux:sync:${sessionAccount.databaseName}`,
+    options,
+    task,
+  );
+}
 
 export function sync() {
   if (inFlight) return inFlight;
@@ -45,15 +75,7 @@ export function sync() {
     return result;
   };
   // Serialize browser tabs sharing the same IndexedDB and synchronization watermark.
-  inFlight = (
-    navigator.locks
-      ? navigator.locks.request(
-          `nextflux:sync:${sessionAccount.databaseName}`,
-          { signal },
-          synchronize,
-        )
-      : synchronize()
-  )
+  inFlight = withSyncLock(synchronize, { signal })
     .catch((syncError) => {
       if (signal.aborted) return;
       failures += 1;
@@ -97,6 +119,18 @@ function onOnline() {
 }
 function onOffline() {
   isOnline.set(false);
+}
+
+/**
+ * 取消当前同步并等待其异步收尾，避免后续清理与残留写入交错。
+ *
+ * @return {Promise<void>} 当前同步停止后完成
+ */
+export async function cancelRunningSync() {
+  const pending = inFlight;
+  if (!pending) return;
+  controller?.abort();
+  await pending.catch(() => {});
 }
 
 export function startAutoSync() {

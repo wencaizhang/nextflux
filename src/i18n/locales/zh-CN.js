@@ -291,6 +291,18 @@ export default {
       fileTooLarge: "备份文件过大，最大支持 1 MB",
     },
     title: "设置",
+    cache: {
+      title: "缓存",
+      description:
+        "文章正文、已读状态和收藏会缓存在浏览器的 IndexedDB 中以便离线阅读。清除后只影响本机缓存，订阅、账号与设置保持不变，随后会从 Miniflux 重新同步文章。",
+      clear: "清除文章缓存",
+      clearConfirm:
+        "将删除本机 IndexedDB 中缓存的所有文章，并从 Miniflux 重新同步。账号、订阅源、图标和设置不会被删除。是否继续？",
+      clearSuccess: "已清除 {{count}} 篇缓存文章",
+      clearFailed: "清除文章缓存失败，请重试",
+      clearing: "正在清除缓存并重新同步…",
+      clearOffline: "当前离线，文章缓存已清除；联网并完成同步后才会重新缓存文章。",
+    },
     general: {
       title: "常规",
       language: "语言",

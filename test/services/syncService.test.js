@@ -326,3 +326,33 @@ test("bootstrap catch-up and later sync succeed against servers rejecting remove
   );
   assert.equal(f.stored.size, 2);
 });
+
+test("a sync whose history cache was cleared mid-flight does not commit a watermark", async () => {
+  const f = fixture({
+    entries: [entry(1), entry(2), entry(3)],
+    now: () => new Date("2026-09-30T00:00:00Z"),
+  });
+  let epoch = 0;
+  f.repository.cacheEpoch = () => epoch;
+  f.repository.wasCacheCleared = (started) => started !== epoch;
+  let batches = 0;
+  f.repository.setSyncBootstrap = () => {};
+  await f.service.synchronize({
+    onBatch: () => {
+      // 在第一批提交后模拟清理，使本轮同步的缓存版本失效。
+      if (++batches === 1) {
+        f.stored.clear();
+        epoch += 1;
+      }
+    },
+  });
+  assert.equal(f.lastSync, null);
+  assert.equal(f.repository.isHistorySyncComplete(), false);
+  // 下一轮应完整回填历史，覆盖清理期间丢弃的批次。
+  f.stored.clear();
+  const callsBefore = f.calls.length;
+  await f.service.synchronize();
+  assert.deepEqual([...f.stored.keys()].sort(), [1, 2, 3]);
+  assert.deepEqual(f.calls[callsBefore].status, ["read", "unread"]);
+  assert.ok(f.lastSync instanceof Date);
+});
