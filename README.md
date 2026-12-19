@@ -34,11 +34,16 @@ A modern RSS reader client for [Miniflux](https://github.com/miniflux/v2) built 
 
 ### Docker Deployment (standalone)
 
-Run with Docker using the following command:
+From the checkout of this repository, build the image and run it:
 
 ```bash
-docker run -d --name nextflux -p 3000:3000 --restart unless-stopped electh/nextflux:latest
+docker build -t nextflux:local .
+docker run -d --name nextflux -p 3000:3000 --restart unless-stopped nextflux:local
 ```
+
+Open <http://localhost:3000> and connect to your Miniflux server. The image includes the compiled frontend and serves it with Nginx on port 3000.
+
+For a single entry point with Miniflux and miniflux-ai, follow the [feeds deployment guide](https://github.com/wencaizhang/feeds#readme).
 
 ### Cloudflare Pages Deployment (standalone)
 
@@ -52,11 +57,13 @@ docker run -d --name nextflux -p 3000:3000 --restart unless-stopped electh/nextf
 
 ### Docker Compose Deployment (with Miniflux)
 
-To deploy with Miniflux, copy [docker compose file](./compose.yml) and replace the passwords, then run:
+To deploy with Miniflux, open [compose.yml](./compose.yml) in this checkout and replace the example passwords. Compose builds Nextflux from the local Dockerfile.
 
 ```bash
-docker compose up -d
+docker compose up -d --build
 ```
+
+Open <http://localhost:3000> and enter the Miniflux URL reachable from your browser, for example `http://localhost` when running both services locally.
 
 ## 📝 Configuration
 

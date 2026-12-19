@@ -32,7 +32,9 @@ services:
       start_period: 10s
     restart: unless-stopped
   nextflux:
-    image: electh/nextflux:latest
+    # 使用当前 checkout 的 Dockerfile 构建 Nginx 运行镜像。
+    build: .
+    image: nextflux:local
     container_name: nextflux
     ports:
       - 3000:3000
